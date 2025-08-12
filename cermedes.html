@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CERMEDES Monte-Carlo Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'cermedes-red': '#d73527',
+            'cermedes-light': '#f5f5f5'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .animate-pulse-fast { animation: pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+  <div class="container mx-auto px-4 py-8 max-w-6xl">
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <h1 class="text-4xl md:text-5xl font-bold text-cermedes-red mb-4 tracking-tight">
+        CERMEDES Monte-Carlo Simulator
+      </h1>
+      <p class="text-gray-600 text-lg">
+        Tweak the variables below and click <strong class="text-cermedes-red">Run Simulation</strong> to see financial projections.
+      </p>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-8">
+      <!-- Input Panel -->
+      <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-200">
+        <h2 class="text-2xl font-semibold text-gray-800 mb-6 flex items-center">
+          <svg class="w-6 h-6 mr-2 text-cermedes-red" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+          Model Parameters
+        </h2>
+        
+        <div class="space-y-4">
+          <!-- Baseline Subscriptions -->
+          <div class="group">
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Baseline Year-1 Subscriptions
+            </label>
+            <div class="relative">
+              <input type="number" id="units" value="5000" min="500" max="50000" 
+                     class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cermedes-red focus:border-transparent transition-all duration-200 bg-gray-50 group-hover:bg-white">
+              <span class="absolute right-3 top-3 text-gray-500 text-sm">units</span>
+            </div>
+          </div>
+
+          <!-- Monthly Price -->
+          <div class="group">
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Monthly Subscription Price
+            </label>
+            <div class="relative">
+              <input type="number" id="asp" value="69" min="20" max="200" 
+                     class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cermedes-red focus:border-transparent transition-all duration-200 bg-gray-50 group-hover:bg-white">
+              <span class="absolute right-3 top-3 text-gray-500 text-sm">€</span>
+            </div>
+          </div>
+
+          <!-- COGS Ratio -->
+          <div class="group">
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              COGS Ratio
+            </label>
+            <div class="relative">
+              <input type="number" id="cogsRatio" value="0.37" step="0.01" min="0.2" max="0.6" 
+                     class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cermedes-red focus:border-transparent transition-all duration-200 bg-gray-50 group-hover:bg-white">
+              <span class="absolute right-3 top-3 text-gray-500 text-sm">fraction</span>
+            </div>
+          </div>
+
+          <!-- Annual OPEX -->
+          <div class="group">
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Annual Fixed OPEX
+            </label>
+            <div class="relative">
+              <input type="number" id="opex" value="400000" min="50000" max="1000000" 
+                     class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cermedes-red focus:border-transparent transition-all duration-200 bg-gray-50 group-hover:bg-white">
+              <span class="absolute right-3 top-3 text-gray-500 text-sm">€</span>
+            </div>
+          </div>
+
+          <!-- Investment -->
+          <div class="group">
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Up-front Investment
+            </label>
+            <div class="relative">
+              <input type="number" id="investment" value="1500000" min="100000" max="5000000" 
+                     class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cermedes-red focus:border-transparent transition-all duration-200 bg-gray-50 group-hover:bg-white">
+              <span class="absolute right-3 top-3 text-gray-500 text-sm">€</span>
+            </div>
+          </div>
+
+          <!-- Discount Rate -->
+          <div class="group">
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Discount Rate
+            </label>
+            <div class="relative">
+              <input type="number" id="discount" value="8" min="1" max="20" 
+                     class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cermedes-red focus:border-transparent transition-all duration-200 bg-gray-50 group-hover:bg-white">
+              <span class="absolute right-3 top-3 text-gray-500 text-sm">%</span>
+            </div>
+          </div>
+
+          <!-- Simulation Runs -->
+          <div class="group">
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Simulation Runs
+            </label>
+            <div class="relative">
+              <input type="number" id="runs" value="1000" min="100" max="10000" 
+                     class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cermedes-red focus:border-transparent transition-all duration-200 bg-gray-50 group-hover:bg-white">
+              <span class="absolute right-3 top-3 text-gray-500 text-sm">runs</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Run Button -->
+        <button onclick="runSimulation()" id="runBtn" 
+                class="w-full mt-6 bg-cermedes-red hover:bg-red-700 text-white font-semibold py-4 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none">
+          <span id="btnText">🎲 Run Simulation</span>
+          <div id="loadingSpinner" class="hidden inline-flex items-center">
+            <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Running Simulation...
+          </div>
+        </button>
+
+        <!-- Progress Bar -->
+        <div id="progressContainer" class="hidden mt-4">
+          <div class="flex justify-between text-sm text-gray-600 mb-2">
+            <span>Progress</span>
+            <span id="progressText">0%</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-2">
+            <div id="progressBar" class="bg-cermedes-red h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Panel -->
+      <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-200">
+        <h2 class="text-2xl font-semibold text-gray-800 mb-6 flex items-center">
+          <svg class="w-6 h-6 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+          </svg>
+          Simulation Results
+        </h2>
+
+        <div id="results" class="space-y-6">
+          <div class="text-center text-gray-500 py-12">
+            <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+            </svg>
+            <p class="text-lg">Click "Run Simulation" to see financial projections</p>
+            <p class="text-sm mt-2">Monte Carlo analysis will show NPV and EBITDA distributions</p>
+          </div>
+        </div>
+
+        <!-- Chart Container -->
+        <div id="chartContainer" class="hidden mt-6">
+          <canvas id="distributionChart" width="400" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Global variables for chart
+    let distributionChart;
+    
+    // Triangular distribution helper
+    function triangular(min, mode, max) {
+      const u = Math.random();
+      const c  = (mode - min) / (max - min);
+      if (u < c) return min + Math.sqrt(u * (max - min) * (mode - min));
+      return max - Math.sqrt((1 - u) * (max - min) * (max - mode));
+    }
+
+    // Format currency with proper separators
+    function formatCurrency(value) {
+      return new Intl.NumberFormat('de-DE', { 
+        style: 'currency', 
+        currency: 'EUR',
+        maximumFractionDigits: 0 
+      }).format(value);
+    }
+
+    // Update progress bar
+    function updateProgress(current, total) {
+      const percentage = Math.round((current / total) * 100);
+      document.getElementById('progressBar').style.width = percentage + '%';
+      document.getElementById('progressText').textContent = percentage + '%';
+    }
+
+    // Show loading state
+    function setLoadingState(isLoading) {
+      const runBtn = document.getElementById('runBtn');
+      const btnText = document.getElementById('btnText');
+      const loadingSpinner = document.getElementById('loadingSpinner');
+      const progressContainer = document.getElementById('progressContainer');
+
+      if (isLoading) {
+        runBtn.disabled = true;
+        btnText.classList.add('hidden');
+        loadingSpinner.classList.remove('hidden');
+        progressContainer.classList.remove('hidden');
+        runBtn.classList.add('animate-pulse-fast');
+      } else {
+        runBtn.disabled = false;
+        btnText.classList.remove('hidden');
+        loadingSpinner.classList.add('hidden');
+        progressContainer.classList.add('hidden');
+        runBtn.classList.remove('animate-pulse-fast');
+      }
+    }
+
+    // Create distribution chart
+    function createChart(npvData, ebitdaData) {
+      const ctx = document.getElementById('distributionChart').getContext('2d');
+      
+      // Destroy existing chart if it exists
+      if (distributionChart) {
+        distributionChart.destroy();
+      }
+
+      // Create histogram data for NPV
+      const npvBins = createHistogram(npvData, 20);
+      
+      distributionChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: npvBins.labels,
+          datasets: [{
+            label: 'NPV Distribution',
+            data: npvBins.values,
+            backgroundColor: 'rgba(215, 53, 39, 0.7)',
+            borderColor: 'rgba(215, 53, 39, 1)',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: {
+              display: true,
+              text: 'NPV Distribution from Monte Carlo Simulation'
+            },
+            legend: {
+              display: false
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: 'Frequency'
+              }
+            },
+            x: {
+              title: {
+                display: true,
+                text: 'NPV (€)'
+              }
+            }
+          }
+        }
+      });
+
+      document.getElementById('chartContainer').classList.remove('hidden');
+    }
+
+    // Create histogram for visualization
+    function createHistogram(data, bins) {
+      const min = Math.min(...data);
+      const max = Math.max(...data);
+      const binWidth = (max - min) / bins;
+      
+      const histogram = new Array(bins).fill(0);
+      const labels = [];
+      
+      for (let i = 0; i < bins; i++) {
+        labels.push(formatCurrency(min + i * binWidth));
+      }
+      
+      data.forEach(value => {
+        const binIndex = Math.min(Math.floor((value - min) / binWidth), bins - 1);
+        histogram[binIndex]++;
+      });
+      
+      return { labels, values: histogram };
+    }
+
+    // Enhanced simulation with progress tracking
+    async function runSimulation() {
+      setLoadingState(true);
+      
+      // Read UI inputs
+      const UNITS_BASE   = parseInt(document.getElementById('units').value);
+      const ASP          = parseFloat(document.getElementById('asp').value);
+      const COGS_RATIO   = parseFloat(document.getElementById('cogsRatio').value);
+      const FIXED_OPEX   = parseFloat(document.getElementById('opex').value);
+      const INVEST       = parseFloat(document.getElementById('investment').value);
+      const RATE_MONTH   = parseFloat(document.getElementById('discount').value) / 100 / 12;
+      const N_RUNS       = parseInt(document.getElementById('runs').value);
+      const MONTHS       = 36;
+
+      const npvArray = [];
+      const ebitdaArray = [];
+      const batchSize = Math.max(1, Math.floor(N_RUNS / 50)); // Update progress 50 times
+
+      // Run simulation in batches for progress updates
+      for (let batch = 0; batch < N_RUNS; batch += batchSize) {
+        const batchEnd = Math.min(batch + batchSize, N_RUNS);
+        
+        for (let run = batch; run < batchEnd; run++) {
+          // 1. Stochastic variables
+          const uptakeFactor = triangular(0.8, 1.0, 1.2);
+          const churn        = triangular(0.03, 0.04, 0.06);
+          const cellAdj      = triangular(-0.15, 0.0, 0.10);
+          const initialUnits = Math.round(UNITS_BASE * uptakeFactor);
+
+          // 2. Retention curve
+          const retention = [];
+          for (let m = 0; m < MONTHS; m++) retention.push(Math.pow(1 - churn, m));
+
+          // 3. Monthly cash-flow & PV
+          let cfSum = 0, pvSum = 0;
+          for (let m = 0; m < MONTHS; m++) {
+            const active = initialUnits * retention[m];
+            const revenue = active * ASP;
+            const cogs   = revenue * COGS_RATIO * (1 + cellAdj);
+            const opex   = FIXED_OPEX / 12;
+            const cf     = revenue - cogs - opex;
+            cfSum += cf;
+            pvSum += cf / Math.pow(1 + RATE_MONTH, m + 1);
+          }
+          npvArray.push(pvSum - INVEST);
+          ebitdaArray.push(cfSum);
+        }
+
+        // Update progress
+        updateProgress(batchEnd, N_RUNS);
+        
+        // Allow UI to update
+        await new Promise(resolve => setTimeout(resolve, 1));
+      }
+
+      // 4. Calculate percentiles
+      npvArray.sort((a, b) => a - b);
+      ebitdaArray.sort((a, b) => a - b);
+      
+      function pct(arr, p) {
+        const idx = Math.floor(arr.length * p / 100);
+        return arr[idx];
+      }
+
+      const npv05 = pct(npvArray, 5);
+      const npv50 = pct(npvArray, 50);
+      const npv95 = pct(npvArray, 95);
+      const ebitda05 = pct(ebitdaArray, 5);
+      const ebitda50 = pct(ebitdaArray, 50);
+      const ebitda95 = pct(ebitdaArray, 95);
+
+      // 5. Display results with enhanced formatting
+      displayResults(N_RUNS, npv05, npv50, npv95, ebitda05, ebitda50, ebitda95, npvArray, ebitdaArray);
+      
+      // 6. Create visualization
+      createChart(npvArray, ebitdaArray);
+      
+      setLoadingState(false);
+    }
+
+    // Enhanced results display
+    function displayResults(runs, npv05, npv50, npv95, ebitda05, ebitda50, ebitda95, npvArray, ebitdaArray) {
+      const resultsContainer = document.getElementById('results');
+      
+      resultsContainer.innerHTML = `
+        <div class="space-y-6">
+          <!-- Summary Stats -->
+          <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-200">
+            <h3 class="text-lg font-semibold text-blue-800 mb-2">Simulation Complete</h3>
+            <p class="text-blue-700">Successfully completed <span class="font-bold">${runs.toLocaleString()}</span> Monte Carlo runs</p>
+          </div>
+
+          <!-- NPV Results -->
+          <div class="bg-green-50 rounded-lg p-4 border border-green-200">
+            <h3 class="text-lg font-semibold text-green-800 mb-4 flex items-center">
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+              </svg>
+              Net Present Value (NPV)
+            </h3>
+            <div class="grid grid-cols-3 gap-4">
+              <div class="text-center">
+                <div class="text-2xl font-bold ${npv05 >= 0 ? 'text-green-600' : 'text-red-600'}">${formatCurrency(npv05)}</div>
+                <div class="text-sm text-gray-600">5th Percentile</div>
+                <div class="text-xs text-gray-500">Pessimistic</div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold ${npv50 >= 0 ? 'text-green-600' : 'text-red-600'}">${formatCurrency(npv50)}</div>
+                <div class="text-sm text-gray-600">50th Percentile</div>
+                <div class="text-xs text-gray-500">Expected</div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold ${npv95 >= 0 ? 'text-green-600' : 'text-red-600'}">${formatCurrency(npv95)}</div>
+                <div class="text-sm text-gray-600">95th Percentile</div>
+                <div class="text-xs text-gray-500">Optimistic</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- EBITDA Results -->
+          <div class="bg-purple-50 rounded-lg p-4 border border-purple-200">
+            <h3 class="text-lg font-semibold text-purple-800 mb-4 flex items-center">
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+              </svg>
+              Total EBITDA (36 months)
+            </h3>
+            <div class="grid grid-cols-3 gap-4">
+              <div class="text-center">
+                <div class="text-2xl font-bold ${ebitda05 >= 0 ? 'text-green-600' : 'text-red-600'}">${formatCurrency(ebitda05)}</div>
+                <div class="text-sm text-gray-600">5th Percentile</div>
+                <div class="text-xs text-gray-500">Pessimistic</div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold ${ebitda50 >= 0 ? 'text-green-600' : 'text-red-600'}">${formatCurrency(ebitda50)}</div>
+                <div class="text-sm text-gray-600">50th Percentile</div>
+                <div class="text-xs text-gray-500">Expected</div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold ${ebitda95 >= 0 ? 'text-green-600' : 'text-red-600'}">${formatCurrency(ebitda95)}</div>
+                <div class="text-sm text-gray-600">95th Percentile</div>
+                <div class="text-xs text-gray-500">Optimistic</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Risk Assessment -->
+          <div class="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
+            <h3 class="text-lg font-semibold text-yellow-800 mb-2">Risk Assessment</h3>
+            <div class="grid grid-cols-2 gap-4 text-sm">
+              <div>
+                <span class="font-medium">Probability of Positive NPV:</span>
+                <span class="float-right font-bold ${(npvArray.filter(x => x > 0).length / npvArray.length * 100) >= 50 ? 'text-green-600' : 'text-red-600'}">
+                  ${(npvArray.filter(x => x > 0).length / npvArray.length * 100).toFixed(1)}%
+                </span>
+              </div>
+              <div>
+                <span class="font-medium">Probability of Positive EBITDA:</span>
+                <span class="float-right font-bold ${(ebitdaArray.filter(x => x > 0).length / ebitdaArray.length * 100) >= 50 ? 'text-green-600' : 'text-red-600'}">
+                  ${(ebitdaArray.filter(x => x > 0).length / ebitdaArray.length * 100).toFixed(1)}%
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Add real-time input validation and feedback
+    document.addEventListener('DOMContentLoaded', function() {
+      const inputs = document.querySelectorAll('input[type="number"]');
+      inputs.forEach(input => {
+        input.addEventListener('input', function() {
+          // Add visual feedback for input changes
+          this.classList.add('ring-2', 'ring-blue-300');
+          setTimeout(() => {
+            this.classList.remove('ring-2', 'ring-blue-300');
+          }, 1000);
+        });
+      });
+
+      // Update button text based on simulation runs
+      document.getElementById('runs').addEventListener('input', function() {
+        const runs = parseInt(this.value) || 1000;
+        document.getElementById('btnText').textContent = `🎲 Run ${runs.toLocaleString()} Simulations`;
+      });
+    });
+  </script>
+</body>
+</html>
